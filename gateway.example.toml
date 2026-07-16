@@ -1,0 +1,5 @@
+# Phase 1 safe configuration. No daemon or backend integration exists yet.
+network = "regtest"
+
+[api]
+listen_address = "127.0.0.1:8088"

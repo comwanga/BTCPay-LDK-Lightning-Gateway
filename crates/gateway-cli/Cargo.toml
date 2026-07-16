@@ -1,0 +1,22 @@
+[package]
+name = "gateway-cli"
+description = "Administrative command-line boundary for BTCPay LDK Gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "btcpay-ldk-gateway"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+gateway-runtime = { version = "0.1.0-alpha.0", path = "../gateway-runtime" }
+
+[dev-dependencies]
+clap = { workspace = true, features = ["derive"] }
+
+[lints]
+workspace = true

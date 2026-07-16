@@ -1,0 +1,13 @@
+.git
+.github
+.agents
+target
+coverage
+docs
+*.md
+.env*
+*.pem
+*.key
+*.p12
+*.sqlite*
+

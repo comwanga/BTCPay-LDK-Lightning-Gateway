@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes will be documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project intends
+to use [Semantic Versioning](https://semver.org/) once it begins publishing
+versioned releases.
+
+## [Unreleased]
+
+### Added
+
+- Phase 0 reconnaissance, compatibility evidence, ecosystem map, and integration
+  boundary decision.
+- Phase 1 repository governance and contributor documentation.
+
+### Security
+
+- Documented experimental/regtest-only posture and private vulnerability
+  reporting guidance.
+
+No production release has been published.
+

@@ -45,3 +45,10 @@ jobs:
       - name: Run tests
         run: cargo test --workspace --all-features --locked
 
+  container:
+    name: Container build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build non-publishing image
+        run: docker build --tag btcpay-ldk-gateway:ci .

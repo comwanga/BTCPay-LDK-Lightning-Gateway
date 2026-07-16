@@ -51,7 +51,7 @@ remain the architectural baseline:
 - Cargo Audit, Cargo Deny, Dependabot, license policy, dual licenses, and
   Conventional Commits policy.
 - Non-root multi-stage Dockerfile with no LDK integration, exposed port, secret,
-  or mainnet configuration.
+  or mainnet configuration, plus a non-publishing CI image build.
 - README, security policy, contribution guide, code of conduct, changelog,
   architecture index, backlog, issue forms, and pull-request template.
 
@@ -82,8 +82,7 @@ Ten unit tests pass: six configuration, two secret, and two CLI tests.
 - CLI `--help`, `--version`, and example `check-config` — passed.
 - `docker build --tag btcpay-ldk-gateway:phase1 .` — not executed because the
   installed Docker CLI could not reach a running Docker Desktop Linux daemon.
-  The Dockerfile was reviewed statically; CI does not yet claim a container
-  build result.
+  The Dockerfile was reviewed statically and its Linux build is enforced in CI.
 - `git diff --check` and documentation whitespace/link checks — passed.
 
 ## Dependency and generated-file review

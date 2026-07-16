@@ -35,7 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install cargo-deny
-        run: cargo install cargo-deny --version 0.18.4 --locked
+        run: cargo install cargo-deny --version 0.18.3 --locked
       - name: Check dependency policy
         run: cargo deny check
-

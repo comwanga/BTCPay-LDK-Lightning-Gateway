@@ -14,12 +14,13 @@ resolver = "2"
 [workspace.package]
 version = "0.1.0-alpha.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/btcpayserver/btcpay-ldk-gateway"
 
 [workspace.dependencies]
 clap = { version = "4.5.41", features = ["derive"] }
+http = "1.4.2"
 serde = { version = "1.0.219", features = ["derive"] }
 thiserror = "2.0.12"
 toml = "1.1.3"

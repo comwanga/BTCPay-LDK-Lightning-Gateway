@@ -12,10 +12,14 @@ readiness or upstream endorsement.
   accepted Phase 0 integration boundary and alternatives.
 - [ADR 0002: Versioned backend-neutral domain and public contract](../decisions/0002-versioned-domain-contract.md):
   public model ownership, wire versioning, and unknown-value rules.
+- [ADR 0003: Pinned schema with current TLS transport](../decisions/0003-pinned-schema-current-tls.md):
+  pinned LDK wire compatibility without the obsolete upstream TLS graph.
 - [BTCPay/LDK operation matrix](../compatibility/btcpay-ldk-operation-matrix.md):
   required operations and upstream coverage.
 - [Public API compatibility policy](../api/compatibility.md): additive and
   breaking-change rules plus the contract review checklist.
+- [Pinned LDK Server Phase 3 contract](../research/ldk-phase3-contract.md):
+  read-only RPC allow-list, authentication bytes, TLS trust, and schema hashes.
 
 The intended data path is:
 

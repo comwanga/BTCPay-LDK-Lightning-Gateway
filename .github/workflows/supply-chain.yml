@@ -24,7 +24,7 @@ jobs:
   audit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install cargo-audit
         run: cargo install cargo-audit --version 0.22.0 --locked
       - name: Audit Rust dependencies
@@ -33,7 +33,7 @@ jobs:
   deny:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install supply-chain toolchain
         run: rustup toolchain install 1.96.1 --profile minimal
       - name: Install cargo-deny

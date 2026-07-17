@@ -17,7 +17,7 @@ jobs:
     name: Linux quality gate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install pinned Rust toolchain
         run: rustup show
       - name: Formatting
@@ -37,7 +37,7 @@ jobs:
       matrix:
         os: [windows-2025, macos-15]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install pinned Rust toolchain
         run: rustup show
       - name: Compile all targets
@@ -49,6 +49,6 @@ jobs:
     name: Container build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build non-publishing image
         run: docker build --tag btcpay-ldk-gateway:ci .

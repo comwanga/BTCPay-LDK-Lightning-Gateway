@@ -1,8 +1,8 @@
-//! Versioned gateway-owned SQLite schema migrations.
+//! Versioned gateway-owned `SQLite` schema migrations.
 
 pub(super) const MIGRATIONS: &[(&str, &str)] = &[("0001_initial", INITIAL_SCHEMA)];
 
-const INITIAL_SCHEMA: &str = r#"
+const INITIAL_SCHEMA: &str = r"
 CREATE TABLE idempotency_records (
     caller_id TEXT NOT NULL,
     operation_kind TEXT NOT NULL,
@@ -55,4 +55,4 @@ CREATE INDEX reconciliation_items_due
     ON reconciliation_items (next_attempt_at_ms);
 CREATE INDEX operation_journal_correlation
     ON operation_journal (correlation_id);
-"#;
+";

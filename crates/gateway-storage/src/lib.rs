@@ -9,14 +9,14 @@ use rusqlite::{Connection, OpenFlags};
 use std::path::Path;
 use thiserror::Error;
 
-/// SQLite storage configured for durable gateway operational state.
+/// `SQLite` storage configured for durable gateway operational state.
 pub struct GatewayStorage {
     connection: Connection,
 }
 
 impl GatewayStorage {
     /// Opens a database, applies gateway-owned migrations atomically, and
-    /// verifies its SQLite integrity before exposing it to callers.
+    /// verifies its `SQLite` integrity before exposing it to callers.
     ///
     /// # Errors
     ///
@@ -105,10 +105,10 @@ fn verify_integrity(connection: &Connection) -> Result<(), StorageError> {
 /// Durable storage startup failure.
 #[derive(Debug, Error)]
 pub enum StorageError {
-    /// SQLite could not open, lock, migrate, or query the database.
+    /// `SQLite` could not open, lock, migrate, or query the database.
     #[error("gateway storage is unavailable")]
     Sqlite(#[from] rusqlite::Error),
-    /// SQLite reported a corrupted or inconsistent database.
+    /// `SQLite` reported a corrupted or inconsistent database.
     #[error("gateway storage integrity check failed")]
     IntegrityCheckFailed,
     /// Migration metadata does not match the gateway's known schema.

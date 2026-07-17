@@ -7,6 +7,8 @@ yanked = "deny"
 confidence-threshold = 0.93
 allow = [
   "Apache-2.0",
+  # rust-secp256k1 and its native binding use this public-domain dedication.
+  "CC0-1.0",
   "MIT",
   "Unicode-3.0",
 ]

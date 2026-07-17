@@ -4,6 +4,7 @@ WORKDIR /src
 
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
+COPY proto ./proto
 
 RUN cargo build --locked --release --workspace
 

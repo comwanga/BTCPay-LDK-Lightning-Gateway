@@ -10,8 +10,12 @@ readiness or upstream endorsement.
   contracts, trust boundaries, and compatibility gaps.
 - [ADR 0001: Standalone gateway with stable consumer API](../decisions/0001-integration-boundary.md):
   accepted Phase 0 integration boundary and alternatives.
+- [ADR 0002: Versioned backend-neutral domain and public contract](../decisions/0002-versioned-domain-contract.md):
+  public model ownership, wire versioning, and unknown-value rules.
 - [BTCPay/LDK operation matrix](../compatibility/btcpay-ldk-operation-matrix.md):
   required operations and upstream coverage.
+- [Public API compatibility policy](../api/compatibility.md): additive and
+  breaking-change rules plus the contract review checklist.
 
 The intended data path is:
 

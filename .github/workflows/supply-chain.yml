@@ -1,0 +1,42 @@
+name: Supply chain
+
+on:
+  pull_request:
+    paths:
+      - "**/Cargo.toml"
+      - Cargo.lock
+      - deny.toml
+      - .github/workflows/supply-chain.yml
+  push:
+    branches: [main]
+    paths:
+      - "**/Cargo.toml"
+      - Cargo.lock
+      - deny.toml
+      - .github/workflows/supply-chain.yml
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --version 0.22.0 --locked
+      - name: Audit Rust dependencies
+        run: cargo audit --deny warnings
+
+  deny:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install supply-chain toolchain
+        run: rustup toolchain install 1.96.1 --profile minimal
+      - name: Install cargo-deny
+        run: cargo +1.96.1 install cargo-deny --version 0.19.8 --locked
+      - name: Check dependency policy
+        run: cargo +1.96.1 deny check

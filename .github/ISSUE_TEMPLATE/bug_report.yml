@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible defect using regtest or sanitized data.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This project is experimental and not ready for real funds. Do not include
+        seeds, keys, tokens, macaroons, HMAC secrets, or exploit details. Report
+        security vulnerabilities privately.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+      description: Full gateway commit hash or version.
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [regtest, signet]
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Minimal steps using sanitized configuration and test funds.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized evidence
+      description: Logs or traces after verifying that all secrets and personal data are removed.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety checks
+      options:
+        - label: I used no real funds and included no credentials or private keys.
+          required: true
+        - label: This is not a privately reportable security vulnerability.
+          required: true
+

@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose work tied to an approved phase or backlog item.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the user or operator problem, not only a preferred solution.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Phase and scope
+      description: Identify the approved phase requirement or explain why this belongs in the backlog.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: Include alternatives and compatibility implications.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Security and monetary impact
+      description: Address secrets, authentication, idempotency, ambiguous outcomes, and network gating where relevant.
+    validations:
+      required: true
+

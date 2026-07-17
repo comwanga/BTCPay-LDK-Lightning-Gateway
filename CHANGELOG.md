@@ -12,6 +12,8 @@ versioned releases.
 - Phase 0 reconnaissance, compatibility evidence, ecosystem map, and integration
   boundary decision.
 - Phase 1 repository governance and contributor documentation.
+- Phase 2 backend-neutral domain model, versioned protobuf contract, and API
+  compatibility policy.
 
 ### Security
 

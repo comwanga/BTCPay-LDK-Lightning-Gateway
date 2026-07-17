@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package gateway.v1;
+
+// GatewayService is the stable, backend-neutral boundary consumed by clients.
+// LDK Server protobuf messages must never appear in this contract.
+service GatewayService {
+  rpc GetNodeInfo(GetNodeInfoRequest) returns (GetNodeInfoResponse);
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse);
+  rpc GetBalances(GetBalancesRequest) returns (GetBalancesResponse);
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse);
+  rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse);
+  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse);
+  rpc SendPayment(SendPaymentRequest) returns (SendPaymentResponse);
+  rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+  rpc ListPeers(ListPeersRequest) returns (ListPeersResponse);
+  rpc ListChannels(ListChannelsRequest) returns (ListChannelsResponse);
+}
+
+enum Network {
+  NETWORK_UNSPECIFIED = 0;
+  NETWORK_MAINNET = 1;
+  NETWORK_TESTNET = 2;
+  NETWORK_SIGNET = 3;
+  NETWORK_REGTEST = 4;
+}
+
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTH_STATUS_STARTING = 1;
+  HEALTH_STATUS_HEALTHY = 2;
+  HEALTH_STATUS_DEGRADED = 3;
+  HEALTH_STATUS_UNHEALTHY = 4;
+  HEALTH_STATUS_RECONCILING = 5;
+  HEALTH_STATUS_NETWORK_MISMATCH = 6;
+  HEALTH_STATUS_AUTHENTICATION_FAILURE = 7;
+  HEALTH_STATUS_MIGRATION_REQUIRED = 8;
+  HEALTH_STATUS_UNSUPPORTED_BACKEND_VERSION = 9;
+}
+
+enum CapabilityState {
+  CAPABILITY_STATE_UNSPECIFIED = 0;
+  CAPABILITY_STATE_SUPPORTED = 1;
+  CAPABILITY_STATE_UNSUPPORTED = 2;
+  CAPABILITY_STATE_UNAVAILABLE = 3;
+  CAPABILITY_STATE_EXPERIMENTAL = 4;
+  CAPABILITY_STATE_UNKNOWN = 5;
+  CAPABILITY_STATE_VERSION_RESTRICTED = 6;
+  CAPABILITY_STATE_CONFIGURATION_DISABLED = 7;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_UNKNOWN = 1;
+  PAYMENT_STATUS_CREATED = 2;
+  PAYMENT_STATUS_PENDING = 3;
+  PAYMENT_STATUS_IN_FLIGHT = 4;
+  PAYMENT_STATUS_SUCCEEDED = 5;
+  PAYMENT_STATUS_FAILED = 6;
+  PAYMENT_STATUS_ABANDONED = 7;
+  PAYMENT_STATUS_EXPIRED = 8;
+  PAYMENT_STATUS_REQUIRES_RECONCILIATION = 9;
+}
+
+enum PaymentDirection {
+  PAYMENT_DIRECTION_UNSPECIFIED = 0;
+  PAYMENT_DIRECTION_INBOUND = 1;
+  PAYMENT_DIRECTION_OUTBOUND = 2;
+}
+
+enum ChannelState {
+  CHANNEL_STATE_UNSPECIFIED = 0;
+  CHANNEL_STATE_UNKNOWN = 1;
+  CHANNEL_STATE_PENDING_OPEN = 2;
+  CHANNEL_STATE_AWAITING_CONFIRMATIONS = 3;
+  CHANNEL_STATE_ACTIVE = 4;
+  CHANNEL_STATE_INACTIVE = 5;
+  CHANNEL_STATE_CLOSING = 6;
+  CHANNEL_STATE_FORCE_CLOSING = 7;
+  CHANNEL_STATE_CLOSED = 8;
+}
+
+enum PeerState {
+  PEER_STATE_UNSPECIFIED = 0;
+  PEER_STATE_UNKNOWN = 1;
+  PEER_STATE_CONNECTING = 2;
+  PEER_STATE_CONNECTED = 3;
+  PEER_STATE_DISCONNECTED = 4;
+}
+
+// Stable gateway-owned error categories. Backend error types and payloads are
+// never exposed through this contract.
+enum ErrorCategory {
+  ERROR_CATEGORY_UNSPECIFIED = 0;
+  ERROR_CATEGORY_INVALID_ARGUMENT = 1;
+  ERROR_CATEGORY_AUTHENTICATION_FAILED = 2;
+  ERROR_CATEGORY_AUTHORIZATION_DENIED = 3;
+  ERROR_CATEGORY_UNSUPPORTED_CAPABILITY = 4;
+  ERROR_CATEGORY_BACKEND_UNAVAILABLE = 5;
+  ERROR_CATEGORY_BACKEND_NOT_READY = 6;
+  ERROR_CATEGORY_NETWORK_MISMATCH = 7;
+  ERROR_CATEGORY_INSUFFICIENT_FUNDS = 8;
+  ERROR_CATEGORY_INSUFFICIENT_LIQUIDITY = 9;
+  ERROR_CATEGORY_INVOICE_EXPIRED = 10;
+  ERROR_CATEGORY_INVOICE_ALREADY_PAID = 11;
+  ERROR_CATEGORY_PAYMENT_IN_FLIGHT = 12;
+  ERROR_CATEGORY_PAYMENT_FAILED = 13;
+  ERROR_CATEGORY_PEER_CONNECTION_FAILED = 14;
+  ERROR_CATEGORY_CHANNEL_OPERATION_FAILED = 15;
+  ERROR_CATEGORY_TIMEOUT_WITH_UNKNOWN_OUTCOME = 16;
+  ERROR_CATEGORY_CONFLICT = 17;
+  ERROR_CATEGORY_RATE_LIMITED = 18;
+  ERROR_CATEGORY_INTERNAL = 19;
+}
+
+message GatewayError {
+  ErrorCategory category = 1;
+  // Safe normalized diagnostic, limited to 1024 UTF-8 bytes.
+  string message = 2;
+  // True when callers must query authoritative state before retrying.
+  bool requires_reconciliation = 3;
+}
+
+message GetNodeInfoRequest {}
+
+message GetNodeInfoResponse {
+  // Exactly 33 bytes containing a compressed secp256k1 public key.
+  bytes node_id = 1;
+  Network network = 2;
+  string alias = 3;
+  string api_version = 4;
+}
+
+message GetHealthRequest {}
+
+message GetHealthResponse {
+  HealthStatus status = 1;
+  string summary = 2;
+  bool backend_connected = 3;
+  bool storage_healthy = 4;
+  bool reconciliation_healthy = 5;
+}
+
+message GetBalancesRequest {}
+
+message GetBalancesResponse {
+  uint64 onchain_total_sats = 1;
+  uint64 onchain_spendable_sats = 2;
+  optional uint64 lightning_total_msat = 3;
+  optional uint64 inbound_capacity_msat = 4;
+  optional uint64 outbound_capacity_msat = 5;
+}
+
+message GetCapabilitiesRequest {}
+
+message Capability {
+  // Stable gateway-owned capability name, limited to 128 UTF-8 bytes.
+  string name = 1;
+  CapabilityState state = 2;
+  // Safe operator text, limited to 1024 UTF-8 bytes.
+  string explanation = 3;
+  // Backend-neutral compatibility constraint, limited to 256 UTF-8 bytes.
+  string compatibility_requirement = 4;
+}
+
+message GetCapabilitiesResponse {
+  repeated Capability capabilities = 1;
+}
+
+// Invoice creation is a receive boundary, not an outgoing monetary mutation.
+message CreateInvoiceRequest {
+  optional uint64 amount_msat = 1;
+  // Limited to 1024 UTF-8 bytes.
+  string description = 2;
+  uint64 expiry_seconds = 3;
+  map<string, string> metadata = 4;
+}
+
+message CreateInvoiceResponse {
+  string invoice = 1;
+  bytes payment_hash = 2;
+  uint64 expires_at_unix_seconds = 3;
+}
+
+message GetInvoiceRequest {
+  bytes payment_hash = 1;
+}
+
+message GetInvoiceResponse {
+  Payment payment = 1;
+}
+
+// Sending is contractual only in Phase 2. Runtime dispatch is intentionally
+// absent. Implementations must durably bind `idempotency_key` to the request.
+message SendPaymentRequest {
+  // Encoded invoice, limited to 8192 UTF-8 bytes.
+  string invoice = 1;
+  optional uint64 amount_msat = 2;
+  optional uint64 max_fee_msat = 3;
+  // Caller-generated opaque key, limited to 128 UTF-8 bytes.
+  string idempotency_key = 4;
+  uint64 timeout_seconds = 5;
+}
+
+message SendPaymentResponse {
+  Payment payment = 1;
+}
+
+message GetPaymentRequest {
+  bytes payment_id = 1;
+}
+
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message Payment {
+  // Gateway-owned identifier, limited to 128 bytes.
+  bytes payment_id = 1;
+  // Exactly 32 bytes when present.
+  optional bytes payment_hash = 2;
+  PaymentDirection direction = 3;
+  PaymentStatus status = 4;
+  optional uint64 amount_msat = 5;
+  optional uint64 fee_paid_msat = 6;
+  uint64 observed_at_unix_millis = 7;
+  // Safe normalized reason, limited to 1024 UTF-8 bytes.
+  string failure_reason = 8;
+}
+
+message ListPeersRequest {
+  uint32 page_size = 1;
+  string page_token = 2;
+}
+
+message Peer {
+  // Exactly 33 bytes containing a compressed secp256k1 public key.
+  bytes node_id = 1;
+  // IP socket address only in v1, limited to 64 UTF-8 bytes.
+  string address = 2;
+  PeerState state = 3;
+}
+
+message ListPeersResponse {
+  repeated Peer peers = 1;
+  string next_page_token = 2;
+}
+
+message ListChannelsRequest {
+  uint32 page_size = 1;
+  string page_token = 2;
+}
+
+message Channel {
+  // Gateway-owned opaque channel identifier, limited to 128 bytes.
+  bytes channel_id = 1;
+  // Exactly 33 bytes containing a compressed secp256k1 public key.
+  bytes counterparty_node_id = 2;
+  ChannelState state = 3;
+  uint64 channel_value_sats = 4;
+  optional uint64 inbound_capacity_msat = 5;
+  optional uint64 outbound_capacity_msat = 6;
+}
+
+message ListChannelsResponse {
+  repeated Channel channels = 1;
+  string next_page_token = 2;
+}

@@ -7,8 +7,10 @@ yanked = "deny"
 confidence-threshold = 0.93
 allow = [
   "Apache-2.0",
+  "BSD-3-Clause",
   # rust-secp256k1 and its native binding use this public-domain dedication.
   "CC0-1.0",
+  "ISC",
   "MIT",
   "Unicode-3.0",
 ]
@@ -22,3 +24,4 @@ highlight = "all"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/lightningdevkit/ldk-server"]

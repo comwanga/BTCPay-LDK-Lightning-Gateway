@@ -31,10 +31,10 @@ and a closed endpoint returned `BackendUnavailable`. Wire tests independently
 cover trailer-only authentication status, wrong certificate, wrong network,
 timeout, cancellation, and body-bound authentication framing.
 
-Validation: `cargo +1.85.1 fmt --all --check`,
-`cargo +1.85.1 test --locked --workspace`, and strict workspace Clippy all pass
-in Ubuntu. The lockfile pins `time` to `0.3.41` and `time-core` to `0.1.4`,
-preserving the repository Rust 1.85.1 MSRV.
+Validation: `cargo +1.88.0 fmt --all --check`,
+`cargo +1.88.0 test --locked --workspace`, and strict workspace Clippy all pass
+in Ubuntu. The lockfile pins `time` to `0.3.53`, which includes the current
+security fix and requires the repository Rust 1.88 MSRV.
 
 Security review: The live LDK Server stdout, stderr, and rotating log were
 scanned for the hexadecimal API key and Bitcoin RPC password; neither was

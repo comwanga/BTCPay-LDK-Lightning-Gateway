@@ -28,7 +28,10 @@ use ldk_server_grpc::{
     types::{self, PaymentDirection, PaymentStatus},
 };
 use prost::Message;
-use rustls::RootCertStore;
+use rustls::{
+    RootCertStore,
+    pki_types::{CertificateDer, pem::PemObject},
+};
 use std::{
     fmt,
     sync::Arc,
@@ -107,9 +110,8 @@ impl ReadOnlyLdkClient {
                 "LDK authentication key and server certificate are required",
             ));
         }
-        let mut certificates = std::io::Cursor::new(&config.server_certificate_pem);
         let mut roots = RootCertStore::empty();
-        let parsed = rustls_pemfile::certs(&mut certificates)
+        let parsed = CertificateDer::pem_slice_iter(&config.server_certificate_pem)
             .collect::<Result<Vec<_>, _>>()
             .map_err(|_| {
                 GatewayError::new(

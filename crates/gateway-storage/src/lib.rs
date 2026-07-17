@@ -89,7 +89,8 @@ fn verify_integrity(connection: &Connection) -> Result<(), StorageError> {
     if integrity != "ok" {
         return Err(StorageError::IntegrityCheckFailed);
     }
-    let expected = i64::try_from(migrations::MIGRATIONS.len()).map_err(|_| StorageError::InvalidSchema)?;
+    let expected =
+        i64::try_from(migrations::MIGRATIONS.len()).map_err(|_| StorageError::InvalidSchema)?;
     let applied = connection.query_row(
         "SELECT COUNT(*) FROM gateway_schema_migrations",
         [],

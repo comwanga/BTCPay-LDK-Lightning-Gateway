@@ -6,6 +6,19 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+
+[dependencies]
+gateway-domain = { version = "0.1.0-alpha.0", path = "../gateway-domain" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx-core.workspace = true
+sqlx-sqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile = "3.20.0"
+tokio.workspace = true
+
 [lints]
 workspace = true
-

@@ -20,6 +20,10 @@ readiness or upstream endorsement.
   breaking-change rules plus the contract review checklist.
 - [Pinned LDK Server Phase 3 contract](../research/ldk-phase3-contract.md):
   read-only RPC allow-list, authentication bytes, TLS trust, and schema hashes.
+- [Gateway storage operations](../operations/storage.md): durable state,
+  backup, restore, integrity, and retention procedures.
+- [Threat model](../security/threat-model.md): current controls and remaining
+  security work.
 
 The intended data path is:
 
@@ -46,4 +50,3 @@ effects, and reversal strategy. Supersede prior decisions rather than silently
 rewriting their history.
 
 Ideas not approved for the current phase belong in [the backlog](../backlog.md).
-

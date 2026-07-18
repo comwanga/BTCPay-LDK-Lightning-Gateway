@@ -20,8 +20,42 @@ pub struct GatewayConfig {
     /// Gateway API listener configuration.
     #[serde(default)]
     pub api: ApiConfig,
+    /// Durable gateway operational storage.
+    #[serde(default)]
+    pub storage: StorageConfig,
     /// Authenticated LDK Server connection used by read-only diagnostics.
     pub ldk: Option<LdkBackendConfig>,
+}
+
+/// `SQLite` durability and retention settings.
+#[derive(Debug, Deserialize, Eq, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct StorageConfig {
+    /// Gateway-owned `SQLite` database file.
+    pub path: PathBuf,
+    /// Maximum wait for a database lock.
+    pub busy_timeout_ms: u64,
+    /// Maximum `SQLite` connection count.
+    pub max_connections: u32,
+    /// Minimum retention for terminal idempotency and operation records.
+    pub idempotency_retention_days: u32,
+    /// Retention for resolved reconciliation history.
+    pub reconciliation_retention_days: u32,
+    /// Lifetime of a backend compatibility observation.
+    pub compatibility_ttl_seconds: u64,
+}
+
+impl Default for StorageConfig {
+    fn default() -> Self {
+        Self {
+            path: PathBuf::from("gateway.sqlite3"),
+            busy_timeout_ms: 5_000,
+            max_connections: 4,
+            idempotency_retention_days: 30,
+            reconciliation_retention_days: 30,
+            compatibility_ttl_seconds: 300,
+        }
+    }
 }
 
 /// File-backed LDK Server credentials and transport settings.
@@ -74,6 +108,25 @@ impl GatewayConfig {
         }
         if self.network == BitcoinNetwork::Mainnet {
             return Err(ConfigError::MainnetDisabled);
+        }
+        if self.storage.path.as_os_str().is_empty() {
+            return Err(ConfigError::MissingStoragePath);
+        }
+        if self.storage.busy_timeout_ms == 0 || self.storage.busy_timeout_ms > 60_000 {
+            return Err(ConfigError::InvalidStorageBusyTimeout);
+        }
+        if self.storage.max_connections == 0 || self.storage.max_connections > 32 {
+            return Err(ConfigError::InvalidStorageConnections);
+        }
+        if !(1..=3_650).contains(&self.storage.idempotency_retention_days)
+            || !(1..=3_650).contains(&self.storage.reconciliation_retention_days)
+        {
+            return Err(ConfigError::InvalidStorageRetention);
+        }
+        if self.storage.compatibility_ttl_seconds == 0
+            || self.storage.compatibility_ttl_seconds > 86_400
+        {
+            return Err(ConfigError::InvalidCompatibilityTtl);
         }
         if let Some(ldk) = &self.ldk {
             if parse_https_authority(&ldk.endpoint).is_none() {
@@ -167,6 +220,21 @@ pub enum ConfigError {
     /// A credential file path is empty.
     #[error("LDK certificate and API key file paths must not be empty")]
     MissingLdkCredentialFile,
+    /// `SQLite` path is empty.
+    #[error("storage.path must not be empty")]
+    MissingStoragePath,
+    /// `SQLite` lock wait is outside the safe bound.
+    #[error("storage.busy_timeout_ms must be between 1 and 60000")]
+    InvalidStorageBusyTimeout,
+    /// `SQLite` pool size is outside the safe bound.
+    #[error("storage.max_connections must be between 1 and 32")]
+    InvalidStorageConnections,
+    /// Retention is outside the supported operational bound.
+    #[error("storage retention days must be between 1 and 3650")]
+    InvalidStorageRetention,
+    /// Compatibility observations must be refreshed within one day.
+    #[error("storage.compatibility_ttl_seconds must be between 1 and 86400")]
+    InvalidCompatibilityTtl,
 }
 
 #[cfg(test)]
@@ -191,6 +259,30 @@ mod tests {
         assert!(result.is_ok());
         if let Ok(config) = result {
             assert_eq!(config.ldk.map(|ldk| ldk.request_timeout_ms), Some(5_000));
+        }
+    }
+
+    #[test]
+    fn storage_defaults_are_durable_and_bounded() {
+        let config = GatewayConfig::from_toml("");
+        assert!(config.is_ok());
+        if let Ok(config) = config {
+            assert_eq!(config.storage.path.to_string_lossy(), "gateway.sqlite3");
+            assert_eq!(config.storage.busy_timeout_ms, 5_000);
+            assert_eq!(config.storage.idempotency_retention_days, 30);
+        }
+    }
+
+    #[test]
+    fn rejects_unsafe_storage_settings() {
+        for input in [
+            "[storage]\nbusy_timeout_ms = 0",
+            "[storage]\nmax_connections = 0",
+            "[storage]\nidempotency_retention_days = 0",
+            "[storage]\nreconciliation_retention_days = 3651",
+            "[storage]\ncompatibility_ttl_seconds = 0",
+        ] {
+            assert!(GatewayConfig::from_toml(input).is_err(), "{input}");
         }
     }
 

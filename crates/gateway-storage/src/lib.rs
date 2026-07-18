@@ -1,5 +1,17 @@
-//! Gateway operational persistence boundary. No database exists in Phase 1.
+//! Durable gateway operational state backed by `SQLite`.
+//!
+//! This crate stores gateway idempotency, correlation, reconciliation, and
+//! compatibility records. It never stores or reconstructs LDK wallet state.
 
-/// Marker for future gateway-owned operational storage.
-#[derive(Debug, Default)]
-pub struct StorageBoundary;
+mod models;
+mod sqlite;
+
+pub use models::{
+    BackendCompatibilityRecord, OperationReservation, OperationTransition, ReconciliationRecord,
+    ReconciliationStatus, ReservationOutcome, RetentionOutcome, StoredIdempotencyRecord,
+    StoredOperation,
+};
+pub use sqlite::{
+    BackendCompatibilityRepository, IdempotencyRepository, OperationJournalRepository,
+    ReconciliationRepository, SqliteStorage, StorageError, StorageOptions,
+};

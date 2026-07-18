@@ -12,9 +12,10 @@ Server's evolving API.
 
 ## Status
 
-Phase 1 establishes the workspace and quality foundations. Monetary operations,
-production deployment, and a stable public API are not implemented or promised.
-Upstream LDK Server compatibility is revision-specific and subject to change.
+Phase 4 establishes durable gateway operational state and idempotency. The
+read-only LDK transport and administrative diagnostics are implemented. Monetary
+mutations, production deployment, and a stable public API are not implemented or
+promised. Upstream LDK Server compatibility is revision-specific.
 
 The approved architecture is a standalone Rust gateway exposing a versioned API
 to a thin BTCPay adapter. LDK protobuf types stay behind a private transport
@@ -29,6 +30,7 @@ boundary. See the [architecture index](docs/architecture/README.md) and
 - Authenticated transport must never be silently downgraded.
 - A timeout is not proof that a payment failed.
 - Monetary mutations must not be retried without idempotency protection.
+- The gateway SQLite database is operational state, not an LDK wallet backup.
 
 These constraints describe project policy, not completed functionality.
 
@@ -48,8 +50,8 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md). The authoritative commands and
 toolchain are defined by the workspace and CI configuration introduced in Phase
 1. Do not treat a successful build alone as evidence of monetary correctness.
 
-The only executable behavior in Phase 1 validates configuration without
-starting a service:
+The current executable provides configuration validation and authenticated
+read-only LDK diagnostics; it does not start a public service:
 
 ```shell
 cargo run --locked --bin btcpay-ldk-gateway -- \

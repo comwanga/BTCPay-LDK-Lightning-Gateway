@@ -14,6 +14,10 @@ versioned releases.
 - Phase 1 repository governance and contributor documentation.
 - Phase 2 backend-neutral domain model, versioned protobuf contract, and API
   compatibility policy.
+- Phase 3 authenticated, read-only LDK Server client and diagnostic CLI.
+- Phase 4 SQLite operational persistence, migrations, idempotency and operation
+  journaling, reconciliation and compatibility repositories, integrity checks,
+  bounded retention, and backup guidance.
 
 ### Security
 
@@ -21,4 +25,3 @@ versioned releases.
   reporting guidance.
 
 No production release has been published.
-

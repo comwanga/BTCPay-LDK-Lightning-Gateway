@@ -1,5 +1,13 @@
-# Phase 1 safe configuration. No daemon or backend integration exists yet.
+# Experimental safe configuration. Mainnet remains disabled.
 network = "regtest"
 
 [api]
 listen_address = "127.0.0.1:8088"
+
+[storage]
+path = "gateway.sqlite3"
+busy_timeout_ms = 5000
+max_connections = 4
+idempotency_retention_days = 30
+reconciliation_retention_days = 30
+compatibility_ttl_seconds = 300

@@ -1,6 +1,6 @@
 //! Runtime composition boundary.
 //!
-//! Phase 1 provides configuration validation only. No backend, network, API, or
-//! persistence runtime is started here.
+//! This crate validates composition configuration. No public gateway API or
+//! mutation runtime is started here yet.
 
 pub mod config;

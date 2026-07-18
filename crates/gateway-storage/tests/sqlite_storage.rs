@@ -8,7 +8,8 @@ use gateway_storage::{
     BackendCompatibilityRecord, OperationReservation, OperationTransition, ReconciliationRecord,
     ReconciliationStatus, ReservationOutcome, SqliteStorage, StorageError, StorageOptions,
 };
-use sqlx::{Connection, Executor, SqliteConnection};
+use sqlx_core::{connection::Connection, executor::Executor};
+use sqlx_sqlite::SqliteConnection;
 use std::{path::Path, time::Duration};
 use tempfile::TempDir;
 
@@ -221,6 +222,14 @@ async fn reports_read_only_database() {
     assert!(storage.is_ok());
     if let Ok(storage) = storage {
         storage.close().await;
+    }
+    for suffix in ["-wal", "-shm"] {
+        let mut sidecar = path.as_os_str().to_os_string();
+        sidecar.push(suffix);
+        let sidecar = std::path::PathBuf::from(sidecar);
+        if sidecar.exists() {
+            assert!(std::fs::remove_file(sidecar).is_ok());
+        }
     }
     assert!(std::fs::set_permissions(&path, Permissions::from_mode(0o444)).is_ok());
     assert!(std::fs::set_permissions(directory.path(), Permissions::from_mode(0o555)).is_ok());

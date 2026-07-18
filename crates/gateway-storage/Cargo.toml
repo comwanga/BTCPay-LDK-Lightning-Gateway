@@ -12,7 +12,8 @@ gateway-domain = { version = "0.1.0-alpha.0", path = "../gateway-domain" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-sqlx.workspace = true
+sqlx-core.workspace = true
+sqlx-sqlite.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

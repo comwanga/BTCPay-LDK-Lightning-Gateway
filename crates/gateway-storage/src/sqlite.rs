@@ -9,13 +9,37 @@ use gateway_domain::{
 use sha2::{Digest, Sha256};
 use sqlx::{
     Row, Sqlite, SqlitePool, Transaction,
-    migrate::Migrator,
+    migrate::{Migration, MigrationType, Migrator},
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous},
 };
-use std::{path::PathBuf, time::Duration};
+use std::{borrow::Cow, path::PathBuf, sync::LazyLock, time::Duration};
 use thiserror::Error;
 
-static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+mod sqlx {
+    pub use sqlx_core::{
+        Error, error, migrate, query::query, query_scalar::query_scalar, row::Row,
+        transaction::Transaction,
+    };
+    pub use sqlx_sqlite::{Sqlite, SqlitePool};
+
+    pub mod sqlite {
+        pub use sqlx_sqlite::{
+            SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteRow,
+            SqliteSynchronous,
+        };
+    }
+}
+
+static MIGRATOR: LazyLock<Migrator> = LazyLock::new(|| Migrator {
+    migrations: Cow::Owned(vec![Migration::new(
+        1,
+        Cow::Borrowed("operational state"),
+        MigrationType::Simple,
+        Cow::Borrowed(include_str!("../migrations/0001_operational_state.sql")),
+        false,
+    )]),
+    ..Migrator::DEFAULT
+});
 
 /// `SQLite` connection and durability configuration.
 #[derive(Clone, Debug, Eq, PartialEq)]

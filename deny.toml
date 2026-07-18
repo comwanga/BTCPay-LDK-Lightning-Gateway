@@ -13,6 +13,8 @@ allow = [
   "ISC",
   "MIT",
   "Unicode-3.0",
+  # Used by foldhash in SQLx's SQLite dependency graph.
+  "Zlib",
 ]
 
 [bans]
